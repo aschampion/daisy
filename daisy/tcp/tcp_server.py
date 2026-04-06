@@ -68,12 +68,13 @@ class TCPServer(tornado.tcpserver.TCPServer, IOLooper):
             return None
 
     def disconnect(self):
-        """Close all open streams to clients."""
+        """Close all open streams to clients and stop listening."""
 
         streams = list(self.client_streams)  # avoid set change error
         for stream in streams:
             logger.debug("Closing stream %s", stream)
             stream.close()
+        self.stop()
 
     async def handle_stream(self, stream, address):
         """Overrides a function from tornado's TCPServer, and is called
